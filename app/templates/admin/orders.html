@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Pesanan &amp; Kasir — Pressly{% endblock %}
+
+{% block content %}
+{% include "admin/_admin_nav.html" %}
+
+<section class="py-10 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-navy">Daftar Pesanan &amp; Transaksi</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Kelola pesanan online, guest, dan input pesanan walk-in langsung di kasir.</p>
+      </div>
+      <button type="button" onclick="openModal('walkin-modal')" class="tactile-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
+        <span class="material-symbols-outlined">add_circle</span>
+        <span>Tambah Walk-In Order</span>
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <form method="GET" action="{{ url_for('admin.orders') }}" class="bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/40 shadow-sm mb-gutter-lg grid grid-cols-1 sm:grid-cols-4 gap-gutter-sm">
+      <input type="text" name="q" value="{{ search }}" placeholder="Cari kode, nama, atau HP..." class="px-4 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+      <select name="status" class="px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+        <option value="">Semua Status Cucian</option>
+        {% for key, label in STATUS_LABELS.items() %}
+        <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="payment_status" class="px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+        <option value="">Semua Status Bayar</option>
+        {% for key, label in PAYMENT_STATUS_LABELS.items() %}
+        <option value="{{ key }}" {% if payment_filter == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="tactile-btn px-4 py-2 rounded-full bg-navy text-white font-label text-label-sm">Filter</button>
+    </form>
+
+    <!-- Orders Table -->
+    <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-light-outline-variant/40 font-label text-label-sm text-light-on-surface-variant">
+            <th class="py-2.5">Kode</th>
+            <th class="py-2.5">Sumber</th>
+            <th class="py-2.5">Pelanggan</th>
+            <th class="py-2.5">Status</th>
+            <th class="py-2.5">Pembayaran</th>
+            <th class="py-2.5 text-right">Total</th>
+            <th class="py-2.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant/20 font-body text-body-sm">
+          {% for o in orders %}
+          <tr class="hover:bg-light-surface-container-low/50">
+            <td class="py-3 font-mono text-navy">#{{ o.order_code }}</td>
+            <td class="py-3 uppercase font-label text-label-sm text-light-on-surface-variant">{{ o.source }}</td>
+            <td class="py-3"><strong>{{ o.customer_name }}</strong><br><span class="text-light-on-surface-variant">{{ o.customer_phone }}</span></td>
+            <td class="py-3"><span class="px-2.5 py-1 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm">{{ STATUS_LABELS.get(o.current_status, o.current_status) }}</span></td>
+            <td class="py-3">{{ PAYMENT_STATUS_LABELS.get(o.payment_status, o.payment_status) }}</td>
+            <td class="py-3 text-right font-mono text-navy">{{ o.actual_total|idr }}</td>
+            <td class="py-3 text-right space-x-1">
+              <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="tactile-btn inline-flex px-3 py-1.5 rounded-full bg-light-primary text-white font-label text-label-sm">Kelola</a>
+              <a href="{{ url_for('admin.thermal_receipt', order_code=o.order_code) }}" target="_blank" class="tactile-btn inline-flex px-3 py-1.5 rounded-full bg-warm-cream text-navy font-label text-label-sm">Struk</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Walk-In Order Modal -->
+<div id="walkin-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/50 backdrop-blur-xs modal-backdrop">
+  <div class="bg-light-surface-container-lowest rounded-xl max-w-lg w-full p-gutter-xl shadow-2xl border border-light-outline-variant/50 modal-panel">
+    <div class="flex items-center justify-between mb-gutter-md">
+      <h2 class="font-headline text-title-lg text-navy">Input Pesanan Walk-In (Kasir)</h2>
+      <button type="button" onclick="closeModal('walkin-modal')" class="p-1 rounded-full hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="{{ url_for('admin.create_walk_in_order') }}" class="flex flex-col gap-gutter-md">
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Nama Pelanggan *</label>
+          <input name="customer_name" type="text" required class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+        </div>
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">No. HP / WA *</label>
+          <input name="customer_phone" type="text" required class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <div class="col-span-2">
+          <label class="block font-label text-label-sm text-navy mb-1">Layanan</label>
+          <select name="service_id[]" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+            {% for svc in services %}
+            <option value="{{ svc.id }}">{{ svc.name }} ({{ effective_price(svc.price, svc.discount_percent)|idr }}/{{ svc.unit_type }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Berat/Qty Aktual</label>
+          <input name="qty[]" type="number" step="0.1" min="0.5" value="3.0" required class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block font-label text-label-sm text-navy mb-1">Catatan</label>
+        <input name="special_notes" type="text" placeholder="Catatan khusus..." class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('walkin-modal')" class="px-4 py-2 rounded-full bg-light-surface-container-high text-navy font-label text-label-sm">Batal</button>
+        <button type="submit" class="tactile-btn px-5 py-2 rounded-full bg-light-primary text-white font-label text-label-sm">Simpan &amp; Proses</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

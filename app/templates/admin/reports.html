@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Laporan Keuangan &amp; Penjualan — Portal Admin{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+{% include "admin/_admin_nav.html" %}
+
+<section class="py-10 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-navy">Laporan Keuangan &amp; Penjualan</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Ringkasan omzet harian, mingguan, bulanan, status pembayaran, dan layanan terlaris.</p>
+      </div>
+      <button type="button" onclick="window.print()" class="tactile-btn no-print inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy text-white font-label text-label-sm">
+        <span class="material-symbols-outlined text-body-md">print</span>
+        <span>Cetak Laporan</span>
+      </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md mb-gutter-xl">
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Omzet Lunas Hari Ini</p>
+        <p class="font-headline text-headline-lg text-light-success font-mono mt-1">{{ kpi.today_revenue|idr }}</p>
+      </div>
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Omzet Lunas Minggu Ini</p>
+        <p class="font-headline text-headline-lg text-light-primary font-mono mt-1">{{ kpi.week_revenue|idr }}</p>
+      </div>
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Omzet Lunas Bulan Ini</p>
+        <p class="font-headline text-headline-lg text-navy font-mono mt-1">{{ kpi.month_revenue|idr }}</p>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg mb-gutter-xl">
+      <div class="lg:col-span-8 bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Pendapatan Bulanan</h2>
+        <canvas id="monthlyChart" height="110"></canvas>
+      </div>
+      <div class="lg:col-span-4 bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Status Pembayaran</h2>
+        <canvas id="paymentPieChart" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- Weekly & Top Services Tables -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Ringkasan Mingguan</h2>
+        <table class="w-full text-left border-collapse font-body text-body-sm">
+          <thead>
+            <tr class="border-b border-light-outline-variant/40 font-label text-label-sm text-light-on-surface-variant">
+              <th class="py-2">Mulai Minggu</th>
+              <th class="py-2 text-center">Order</th>
+              <th class="py-2 text-right">Pendapatan Lunas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant/20">
+            {% for w in weekly_rev %}
+            <tr>
+              <td class="py-2.5 font-mono">{{ w.week_start }}</td>
+              <td class="py-2.5 text-center font-mono">{{ w.order_count }}</td>
+              <td class="py-2.5 text-right font-mono text-navy">{{ w.paid_revenue|idr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Layanan Terlaris</h2>
+        <table class="w-full text-left border-collapse font-body text-body-sm">
+          <thead>
+            <tr class="border-b border-light-outline-variant/40 font-label text-label-sm text-light-on-surface-variant">
+              <th class="py-2">Layanan</th>
+              <th class="py-2 text-center">Qty</th>
+              <th class="py-2 text-right">Total Omzet</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant/20">
+            {% for s in top_services %}
+            <tr>
+              <td class="py-2.5 font-label text-navy">{{ s.name }}</td>
+              <td class="py-2.5 text-center font-mono">{{ s.total_qty }} {{ s.unit_type }}</td>
+              <td class="py-2.5 text-right font-mono text-light-primary">{{ s.total_revenue|idr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const monthlyData = {{ monthly_rev|tojson }};
+const payData = {{ payment_breakdown|tojson }};
+
+if (typeof Chart !== 'undefined') {
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+      labels: monthlyData.map(m => m.ym),
+      datasets: [{
+        label: 'Omzet Lunas (Rp)',
+        data: monthlyData.map(m => Number(m.paid_revenue || 0)),
+        borderColor: '#0037B0',
+        backgroundColor: 'rgba(0, 55, 176, 0.12)',
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('paymentPieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: payData.map(p => p.payment_status),
+      datasets: [{
+        data: payData.map(p => Number(p.cnt || 0)),
+        backgroundColor: ['#006D30', '#9B4500', '#BA1A1A']
+      }]
+    },
+    options: { responsive: true }
+  });
+}
+</script>
+{% endblock %}

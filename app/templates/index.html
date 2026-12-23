@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}Pressly — LaundryApp Modern &amp; Perawatan Pakaian{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-light-surface-container-low/70 border-b border-light-outline-variant/30 py-section">
+  <div class="max-w-[1240px] mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+    <div class="lg:col-span-6 flex flex-col gap-gutter-lg animate-reveal">
+      <div class="inline-flex items-center gap-gutter-sm self-start px-3.5 py-1.5 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+        <span>Jemput &amp; Antar Depan Pintu 24 Jam</span>
+      </div>
+
+      <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-navy text-balance">
+        Cucian Segar &amp; Rapi Tanpa Perlu Keluar Rumah.
+      </h1>
+
+      <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+        Jadwalkan penjemputan dalam 30 detik. Kami timbang transparan, cuci dengan deterjen ramah lingkungan, setrika uap, dan antar kembali dalam kondisi rapi.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+        <a href="{{ url_for('customer.order_new') }}" class="tactile-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_laundry_service</span>
+          <span>Pesan Jemput Laundry</span>
+        </a>
+        <a href="#tracking-preview" class="tactile-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-light-surface-container-lowest text-navy border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">package_2</span>
+          <span>Lacak Pesanan</span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">eco</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Deterjen Hipoalergenik</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">schedule</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Tersedia Paket Express 6 Jam</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Visual + Floating Live Status Card -->
+    <div class="lg:col-span-6 relative">
+      <div class="rounded-xl overflow-hidden bg-warm-cream p-gutter-md border border-light-outline-variant/40 shadow-lg">
+        <img src="{{ url_for('static', filename='images/stitch/image_1.png') }}" alt="Handuk katun bersih terlipat rapi" class="w-full h-[380px] object-cover rounded-lg">
+      </div>
+
+      <div class="mt-gutter-md sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/50 shadow-xl w-full sm:w-72">
+        {% if sample_order %}
+        <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+          <span class="font-mono text-mono-md text-navy tabular-nums">#{{ sample_order.order_code }}</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-primary animate-pulse-ring"></span>
+            <span>{{ STATUS_LABELS.get(sample_order.current_status, sample_order.current_status) }}</span>
+          </span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant mb-gutter-sm">Total: {{ sample_order.actual_total|idr }}</p>
+        {% else %}
+        <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+          <span class="font-mono text-mono-md text-navy tabular-nums">#LND-2026</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-primary animate-pulse-ring"></span>
+            <span>Dicuci</span>
+          </span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant mb-gutter-sm">Cuci Setrika • 4.8 kg terverifikasi</p>
+        {% endif %}
+        <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+          <div class="h-full w-2/3 bg-light-primary rounded-full"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Continuous Service Marquee -->
+<section aria-label="Kategori Layanan Laundry" class="bg-navy text-on-navy py-4 overflow-hidden">
+  <div class="animate-marquee flex items-center gap-gutter-xl">
+    {% for _ in range(2) %}
+    <div class="flex items-center gap-gutter-xl shrink-0">
+      <span class="inline-flex items-center gap-gutter-sm font-headline text-title-lg"><span class="material-symbols-outlined text-light-royal-container" aria-hidden="true">double_arrow</span> Cuci Kering Lipat</span>
+      <span class="inline-flex items-center gap-gutter-sm font-headline text-title-lg"><span class="material-symbols-outlined text-light-royal-container" aria-hidden="true">double_arrow</span> Cuci Setrika Uap</span>
+      <span class="inline-flex items-center gap-gutter-sm font-headline text-title-lg"><span class="material-symbols-outlined text-light-royal-container" aria-hidden="true">double_arrow</span> Dry Clean Jas &amp; Gaun</span>
+      <span class="inline-flex items-center gap-gutter-sm font-headline text-title-lg"><span class="material-symbols-outlined text-light-royal-container" aria-hidden="true">double_arrow</span> Cuci Sepatu Sneakers</span>
+      <span class="inline-flex items-center gap-gutter-sm font-headline text-title-lg"><span class="material-symbols-outlined text-light-royal-container" aria-hidden="true">double_arrow</span> Cuci Karpet &amp; Rug</span>
+      <span class="inline-flex items-center gap-gutter-sm font-headline text-title-lg"><span class="material-symbols-outlined text-light-royal-container" aria-hidden="true">double_arrow</span> Express 6 Jam</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 4-Step How It Works -->
+<section id="how-it-works" class="bg-warm-cream py-section">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="font-headline text-headline-xl-mobile md:text-headline-xl text-on-warm-cream mb-gutter-sm">Laundry Praktis dalam 4 Langkah</h2>
+      <p class="font-body text-body-lg text-light-on-surface-variant">Dari penjemputan di depan pintu hingga pakaian rapi—pantau setiap proses secara langsung.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col items-center text-center gap-gutter-md">
+        <span class="w-12 h-12 rounded-full bg-light-primary text-light-on-primary font-headline text-title-lg flex items-center justify-center shadow-sm">1</span>
+        <h3 class="font-headline text-title-lg text-navy">Pesan Jemput</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant">Pilih layanan, tulis catatan khusus pakaian, dan tentukan jadwal jemput.</p>
+      </article>
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col items-center text-center gap-gutter-md">
+        <span class="w-12 h-12 rounded-full bg-light-royal text-light-on-royal font-headline text-title-lg flex items-center justify-center shadow-sm">2</span>
+        <h3 class="font-headline text-title-lg text-navy">Timbang &amp; Sortir</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant">Kasir menimbang berat aktual secara transparan dan memisahkan baju putih &amp; sensitif.</p>
+      </article>
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col items-center text-center gap-gutter-md">
+        <span class="w-12 h-12 rounded-full bg-navy text-on-navy font-headline text-title-lg flex items-center justify-center shadow-sm">3</span>
+        <h3 class="font-headline text-title-lg text-navy">Cuci &amp; Setrika</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant">Dicuci menggunakan deterjen lembut, dikeringkan higienis, dan disetrika uap.</p>
+      </article>
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col items-center text-center gap-gutter-md">
+        <span class="w-12 h-12 rounded-full bg-light-success text-light-on-success font-headline text-title-lg flex items-center justify-center shadow-sm">4</span>
+        <h3 class="font-headline text-title-lg text-navy">Siap Diantar</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant">Terima notifikasi otomatis saat cucian siap dan nikmati pakaian segar di rumah.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Filterable Service Catalog & Pricing -->
+<section id="services" class="py-section bg-light-surface">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-10">
+      <div>
+        <h2 class="font-headline text-headline-xl-mobile md:text-headline-xl text-navy mb-gutter-xs">Katalog Layanan &amp; Harga Transparan</h2>
+        <p class="font-body text-body-lg text-light-on-surface-variant">Tanpa biaya tersembunyi. Total akhir diperbarui otomatis setelah penimbangan aktual.</p>
+      </div>
+
+      <div role="tablist" aria-label="Filter layanan" class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/40">
+        <button type="button" role="tab" aria-selected="true" data-filter="all" class="filter-tab tactile-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Semua</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="kiloan" class="filter-tab tactile-btn px-4 py-2 rounded-full text-light-on-surface-variant hover:text-navy font-label text-label-sm">Kiloan</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="satuan" class="filter-tab tactile-btn px-4 py-2 rounded-full text-light-on-surface-variant hover:text-navy font-label text-label-sm">Satuan</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="promo" class="filter-tab tactile-btn px-4 py-2 rounded-full text-light-on-surface-variant hover:text-navy font-label text-label-sm">Paket Promo</button>
+      </div>
+    </div>
+
+    <div id="service-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+      {% for svc in services %}
+      {% set final_price = effective_price(svc.price, svc.discount_percent) %}
+      {% set is_promo = svc.category == 'promo' %}
+      <article data-category="{{ svc.category }}" class="service-card tactile-card {% if is_promo %}bg-light-primary text-light-on-primary{% else %}bg-light-surface-container-lowest border border-light-outline-variant/40{% endif %} rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-md">
+          {% if svc.image_url %}
+          <img src="{{ url_for('static', filename=svc.image_url) }}" alt="{{ svc.name }}" class="w-full h-48 object-cover rounded-md">
+          {% else %}
+          <div class="w-full h-48 rounded-md {% if is_promo %}bg-light-primary-container{% else %}bg-warm-cream{% endif %} flex items-center justify-center">
+            <span class="material-symbols-outlined text-display-lg {% if is_promo %}text-light-on-primary{% else %}text-navy{% endif %}" aria-hidden="true">
+              {% if svc.category == 'promo' %}bolt{% elif 'Karpet' in svc.name %}layers{% else %}local_laundry_service{% endif %}
+            </span>
+          </div>
+          {% endif %}
+
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-lg {% if is_promo %}text-light-on-primary{% else %}text-navy{% endif %}">{{ svc.name }}</h3>
+              <p class="font-body text-body-sm {% if is_promo %}text-light-royal-container{% else %}text-light-on-surface-variant{% endif %}">
+                Estimasi {{ svc.estimated_hours }} jam • {{ svc.category|capitalize }}
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-mono text-mono-md {% if is_promo %}text-navy bg-light-surface-container-lowest{% else %}text-light-primary bg-light-royal-container/60{% endif %} px-3 py-1 rounded-full tabular-nums inline-block">
+                {{ final_price|idr }}/{{ svc.unit_type }}
+              </span>
+              {% if svc.discount_percent > 0 %}
+              <p class="font-mono text-body-sm line-through opacity-75 mt-1">{{ svc.price|idr }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="font-body text-body-md {% if is_promo %}text-light-royal-container{% else %}text-light-on-surface-variant{% endif %}">
+            {{ svc.description or 'Perawatan cucian higienis dan rapi.' }}
+          </p>
+        </div>
+
+        <footer class="pt-gutter-sm border-t {% if is_promo %}border-light-on-primary/20{% else %}border-light-outline-variant/30{% endif %} flex items-center justify-between">
+          <span class="font-label text-label-sm {% if is_promo %}text-light-royal-container{% else %}text-light-on-surface-variant{% endif %}">
+            {% if svc.discount_percent > 0 %}Diskon {{ svc.discount_percent|int }}%{% else %}Satuan: {{ svc.unit_type }}{% endif %}
+          </span>
+          <a href="{{ url_for('customer.order_new', service_id=svc.id) }}" class="tactile-btn px-4 py-2 rounded-full {% if is_promo %}bg-light-surface-container-lowest text-navy hover:bg-warm-cream{% else %}bg-light-primary text-light-on-primary hover:bg-light-primary-container{% endif %} font-label text-label-sm">
+            Pesan Layanan
+          </a>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Trust Statistics & Live Tracking Lookup -->
+<section id="tracking-preview" class="bg-navy text-on-navy py-section">
+  <div class="max-w-[1240px] mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+    <div class="lg:col-span-6 grid grid-cols-2 gap-gutter-lg">
+      <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest/10 border border-on-navy/15">
+        <p class="font-headline text-headline-xl-mobile md:text-headline-xl text-on-navy tabular-nums">{{ "{:,}".format(total_orders).replace(",", ".") }}+</p>
+        <p class="font-body text-body-md text-light-secondary-container">Cucian Selesai &amp; Terantar</p>
+      </div>
+      <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest/10 border border-on-navy/15">
+        <p class="font-headline text-headline-xl-mobile md:text-headline-xl text-on-navy tabular-nums">99.4%</p>
+        <p class="font-body text-body-md text-light-secondary-container">Ketepatan Waktu Antar</p>
+      </div>
+      <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest/10 border border-on-navy/15">
+        <p class="font-headline text-headline-xl-mobile md:text-headline-xl text-on-navy tabular-nums">4.9/5</p>
+        <p class="font-body text-body-md text-light-secondary-container">Rating Pelanggan</p>
+      </div>
+      <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest/10 border border-on-navy/15">
+        <p class="font-headline text-headline-xl-mobile md:text-headline-xl text-on-navy tabular-nums">24 Jam</p>
+        <p class="font-body text-body-md text-light-secondary-container">Layanan Reguler</p>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 bg-light-surface-container-lowest text-light-on-surface rounded-xl p-gutter-xl shadow-xl">
+      <h2 class="font-headline text-headline-lg text-navy mb-gutter-xs">Lacak Cucian Anda Secara Langsung</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg text-balance">Masukkan kode transaksi / struk untuk memeriksa tahap pencucian, berat aktual, dan tagihan.</p>
+
+      <form action="{{ url_for('customer.track_lookup') }}" method="GET" class="flex flex-col sm:flex-row gap-gutter-sm mb-gutter-lg">
+        <input type="text" name="code" placeholder="Contoh: LND-2026-1001" value="{% if sample_order %}{{ sample_order.order_code }}{% endif %}" aria-label="Kode pesanan" class="flex-1 px-4 py-3 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-navy focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+        <button type="submit" class="tactile-btn px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Cek Status</button>
+      </form>
+
+      <div class="flex items-center justify-between gap-gutter-xs text-center">
+        <div class="flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-full bg-light-success text-light-on-success flex items-center justify-center"><span class="material-symbols-outlined text-body-md" aria-hidden="true">check</span></span>
+          <span class="font-label text-label-sm text-navy">Dijemput</span>
+        </div>
+        <div class="flex-1 h-1 bg-light-primary rounded-full"></div>
+        <div class="flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center ring-4 ring-light-royal-container"><span class="material-symbols-outlined text-body-md animate-pulse-ring" aria-hidden="true">local_laundry_service</span></span>
+          <span class="font-label text-label-sm text-light-primary">Dicuci</span>
+        </div>
+        <div class="flex-1 h-1 bg-light-outline-variant/40 rounded-full"></div>
+        <div class="flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-full bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-outlined text-body-md" aria-hidden="true">iron</span></span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Disetrika</span>
+        </div>
+        <div class="flex-1 h-1 bg-light-outline-variant/40 rounded-full"></div>
+        <div class="flex flex-col items-center gap-1">
+          <span class="w-8 h-8 rounded-full bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-outlined text-body-md" aria-hidden="true">inventory_2</span></span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Siap</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials" class="py-section bg-light-surface-container-low/60">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <h2 class="font-headline text-headline-xl-mobile md:text-headline-xl text-navy text-center mb-10">Dipercaya Pelanggan Rumah Tangga &amp; Profesional</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <img src="{{ url_for('static', filename='images/stitch/image_6.png') }}" alt="Foto Maya Lin" class="w-12 h-12 rounded-full object-cover">
+          <div>
+            <p class="font-headline text-title-lg text-navy">Maya Lin</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Pelanggan Cuci Lipat Mingguan</p>
+          </div>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant">"Update berat aktual dan notifikasi saat pakaian siap benar-benar memudahkan aktivitas harian saya."</p>
+      </article>
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-12 h-12 rounded-full bg-light-royal-container text-light-on-royal-container font-headline text-title-lg flex items-center justify-center">DR</div>
+          <div>
+            <p class="font-headline text-title-lg text-navy">Daniel Reyes</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Dry Clean &amp; Kemeja Kerja</p>
+          </div>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant">"Kemeja dan blazer selalu kembali rapi di gantungan kayu tanpa kusut sedikit pun."</p>
+      </article>
+      <article class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-12 h-12 rounded-full bg-warm-cream text-on-warm-cream font-headline text-title-lg flex items-center justify-center">SP</div>
+          <div>
+            <p class="font-headline text-title-lg text-navy">Sofia Patel</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Cuci Sepatu &amp; Karpet</p>
+          </div>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant">"Dua pasang sneakers putih dan karpet ruang tamu kembali bersih seperti baru."</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

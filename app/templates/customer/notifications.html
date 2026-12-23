@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Pusat Notifikasi — Pressly LaundryApp{% endblock %}
+
+{% block content %}
+<section class="py-12 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-3xl mx-auto px-page-margin">
+    <h1 class="font-headline text-headline-xl-mobile md:text-headline-xl text-navy mb-2 animate-reveal">Pusat Notifikasi</h1>
+    <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg">Log pemberitahuan In-App, WhatsApp, dan Email untuk pesanan Anda.</p>
+
+    {% if notifications %}
+    <div class="flex flex-col gap-gutter-sm">
+      {% for n in notifications %}
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/40 shadow-sm flex items-start gap-gutter-md">
+        <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0
+          {% if n.channel == 'whatsapp' %}bg-light-success-container text-light-on-success-container
+          {% elif n.channel == 'email' %}bg-warm-cream text-navy
+          {% else %}bg-light-royal-container text-light-on-royal-container{% endif %}">
+          <span class="material-symbols-outlined text-title-lg">
+            {% if n.channel == 'whatsapp' %}chat{% elif n.channel == 'email' %}mail{% else %}notifications{% endif %}
+          </span>
+        </span>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-label text-label-lg text-navy">{{ n.title }}</h2>
+            <span class="font-mono text-body-sm text-light-on-surface-variant">{{ n.created_at.strftime('%d %b %H:%M') if n.created_at else '' }}</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">{{ n.message }}</p>
+          {% if n.order_code %}
+          <a href="{{ url_for('customer.track_order', order_code=n.order_code) }}" class="inline-block mt-1.5 font-label text-label-sm text-light-primary hover:underline">Lihat Pesanan #{{ n.order_code }}</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-light-surface-container-lowest rounded-xl p-gutter-xl text-center border border-light-outline-variant/40">
+      <p class="font-body text-body-md text-light-on-surface-variant">Belum ada notifikasi.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

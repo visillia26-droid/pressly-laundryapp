@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Layanan &amp; Harga — Portal Admin{% endblock %}
+
+{% block content %}
+{% include "admin/_admin_nav.html" %}
+
+<section class="py-10 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-navy">Katalog Layanan, Promo &amp; Tarif</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Tambah, ubah tarif, diskon promo, atau nonaktifkan layanan.</p>
+      </div>
+      <button type="button" onclick="openModal('create-svc-modal')" class="tactile-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-lg shadow-sm">
+        <span class="material-symbols-outlined">add</span>
+        <span>Tambah Layanan</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+      {% for svc in services %}
+      <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-gutter-md">
+        <form method="POST" action="{{ url_for('admin.services') }}" class="flex flex-col gap-3">
+          <input type="hidden" name="action" value="update">
+          <input type="hidden" name="service_id" value="{{ svc.id }}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-warm-cream font-label text-label-sm text-navy uppercase">{{ svc.category }}</span>
+            <label class="inline-flex items-center gap-1.5 text-body-sm font-label text-navy">
+              <input type="checkbox" name="is_active" value="1" {% if svc.is_active %}checked{% endif %} class="rounded text-light-primary">
+              <span>Aktif</span>
+            </label>
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-light-on-surface-variant">Nama Layanan</label>
+            <input name="name" type="text" value="{{ svc.name }}" required class="w-full px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant font-label text-navy text-body-md">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-label text-label-sm text-light-on-surface-variant">Kategori</label>
+              <select name="category" class="w-full px-2 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                <option value="kiloan" {% if svc.category == 'kiloan' %}selected{% endif %}>Kiloan</option>
+                <option value="satuan" {% if svc.category == 'satuan' %}selected{% endif %}>Satuan</option>
+                <option value="promo" {% if svc.category == 'promo' %}selected{% endif %}>Promo</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-light-on-surface-variant">Satuan</label>
+              <select name="unit_type" class="w-full px-2 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                <option value="kg" {% if svc.unit_type == 'kg' %}selected{% endif %}>kg</option>
+                <option value="item" {% if svc.unit_type == 'item' %}selected{% endif %}>item</option>
+                <option value="package" {% if svc.unit_type == 'package' %}selected{% endif %}>package</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-label text-label-sm text-light-on-surface-variant">Harga (Rp)</label>
+              <input name="price" type="number" step="500" value="{{ svc.price|int }}" required class="w-full px-2 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-light-on-surface-variant">Diskon %</label>
+              <input name="discount_percent" type="number" step="1" min="0" max="90" value="{{ svc.discount_percent|int }}" class="w-full px-2 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-light-on-surface-variant">Jam</label>
+              <input name="estimated_hours" type="number" min="1" value="{{ svc.estimated_hours }}" class="w-full px-2 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-light-on-surface-variant">Deskripsi</label>
+            <textarea name="description" rows="2" class="w-full px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">{{ svc.description or '' }}</textarea>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="submit" class="tactile-btn px-4 py-1.5 rounded-full bg-light-primary text-white font-label text-label-sm">Simpan Perubahan</button>
+          </div>
+        </form>
+        <form method="POST" action="{{ url_for('admin.services') }}" onsubmit="return confirm('Hapus atau arsipkan layanan ini?');" class="text-right">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="service_id" value="{{ svc.id }}">
+          <button type="submit" class="font-label text-label-sm text-light-error hover:underline">Hapus / Arsipkan</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Create Service Modal -->
+<div id="create-svc-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/50 backdrop-blur-xs modal-backdrop">
+  <div class="bg-light-surface-container-lowest rounded-xl max-w-md w-full p-gutter-xl shadow-2xl border border-light-outline-variant/50 modal-panel">
+    <div class="flex items-center justify-between mb-gutter-md">
+      <h2 class="font-headline text-title-lg text-navy">Tambah Layanan Baru</h2>
+      <button type="button" onclick="closeModal('create-svc-modal')" class="p-1 rounded-full hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="{{ url_for('admin.services') }}" class="flex flex-col gap-3">
+      <input type="hidden" name="action" value="create">
+      <div>
+        <label class="block font-label text-label-sm text-navy mb-1">Nama Layanan *</label>
+        <input name="name" type="text" required class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Kategori</label>
+          <select name="category" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+            <option value="kiloan">Kiloan</option>
+            <option value="satuan">Satuan</option>
+            <option value="promo">Promo</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Satuan</label>
+          <select name="unit_type" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+            <option value="kg">kg</option>
+            <option value="item">item</option>
+            <option value="package">package</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Harga (Rp) *</label>
+          <input name="price" type="number" step="500" required class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+        </div>
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Diskon %</label>
+          <input name="discount_percent" type="number" value="0" min="0" max="90" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+        </div>
+        <div>
+          <label class="block font-label text-label-sm text-navy mb-1">Estimasi Jam</label>
+          <input name="estimated_hours" type="number" value="24" min="1" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block font-label text-label-sm text-navy mb-1">Deskripsi</label>
+        <textarea name="description" rows="2" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('create-svc-modal')" class="px-4 py-2 rounded-full bg-light-surface-container-high text-navy font-label text-label-sm">Batal</button>
+        <button type="submit" class="tactile-btn px-5 py-2 rounded-full bg-light-primary text-white font-label text-label-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

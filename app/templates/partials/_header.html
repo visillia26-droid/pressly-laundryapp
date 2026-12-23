@@ -1,0 +1,96 @@
+<header class="sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-sm border-b border-light-outline-variant/40 no-print">
+  <div class="max-w-[1240px] mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+    <a href="{{ url_for('main.index') }}" class="flex items-center gap-gutter-sm group">
+      <span class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm group-hover:-translate-y-0.5 transition-transform duration-press">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_laundry_service</span>
+      </span>
+      <span class="font-headline text-headline-md text-navy tracking-tight">Pressly</span>
+    </a>
+
+    <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xl">
+      <a href="{{ url_for('main.index') }}#services" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors">Layanan &amp; Harga</a>
+      <a href="{{ url_for('customer.track_lookup') }}" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors">Lacak Cucian</a>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('customer.history') }}" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors">Riwayat</a>
+      {% endif %}
+      {% if session.get('user_role') in ('admin', 'cashier') %}
+        <a href="{{ url_for('admin.dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm hover:bg-light-royal hover:text-white transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">dashboard</span>
+          <span>Portal Kasir/Admin</span>
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="flex items-center gap-gutter-sm">
+      {% if session.get('user_id') %}
+      <div class="relative">
+        <button id="notif-btn" type="button" aria-label="Notifikasi" aria-expanded="false" class="tactile-btn relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-navy hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          {% if unread_count > 0 %}
+          <span id="notif-badge" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">{{ unread_count }}</span>
+          {% endif %}
+        </button>
+
+        <div id="notif-panel" hidden class="absolute right-0 mt-3 w-80 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant/50 shadow-xl p-gutter-md z-50">
+          <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant/30 mb-gutter-sm">
+            <span class="font-headline text-title-lg text-navy">Notifikasi</span>
+            <button id="mark-all-read-btn" type="button" class="font-label text-label-sm text-light-primary hover:underline">Tandai dibaca</button>
+          </div>
+          {% if recent_notifications %}
+          <ul class="flex flex-col gap-gutter-sm max-h-72 overflow-y-auto">
+            {% for n in recent_notifications %}
+            <li class="p-gutter-sm rounded-md {% if not n.is_read %}bg-light-royal-container/35{% else %}bg-light-surface-container-low{% endif %} flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary text-title-lg mt-0.5" aria-hidden="true">notifications_active</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-label text-label-lg text-navy truncate">{{ n.title }}</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant line-clamp-2">{{ n.message }}</p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="font-body text-body-sm text-light-on-surface-variant py-4 text-center">Belum ada notifikasi.</p>
+          {% endif %}
+          <div class="pt-gutter-sm mt-gutter-sm border-t border-light-outline-variant/30 text-center">
+            <a href="{{ url_for('customer.notifications') }}" class="font-label text-label-sm text-light-primary hover:underline">Lihat semua notifikasi</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-gutter-sm">
+        <span class="font-label text-label-sm text-navy bg-warm-cream px-3 py-1.5 rounded-full">{{ session.get('user_name') }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="tactile-btn inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-light-surface-container-lowest text-navy border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">Keluar</a>
+      </div>
+      {% else %}
+      <a href="{{ url_for('auth.login') }}" class="tactile-btn hidden sm:inline-flex items-center justify-center px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest text-navy border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">Masuk</a>
+      {% endif %}
+
+      <a href="{{ url_for('customer.order_new') }}" class="tactile-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-primary-container">
+        <span>Pesan</span>
+      </a>
+
+      <button id="mobile-menu-btn" type="button" aria-label="Buka menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-navy">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-menu" hidden class="md:hidden border-t border-light-outline-variant/30 bg-light-surface-container-lowest px-page-margin py-gutter-md">
+    <div class="flex flex-col gap-gutter-sm">
+      <a href="{{ url_for('main.index') }}#services" class="font-label text-label-lg text-navy py-2">Layanan &amp; Harga</a>
+      <a href="{{ url_for('customer.track_lookup') }}" class="font-label text-label-lg text-navy py-2">Lacak Cucian</a>
+      <a href="{{ url_for('customer.order_new') }}" class="font-label text-label-lg text-light-primary py-2">Buat Pesanan Baru</a>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('customer.history') }}" class="font-label text-label-lg text-navy py-2">Riwayat Transaksi</a>
+        <a href="{{ url_for('customer.notifications') }}" class="font-label text-label-lg text-navy py-2">Notifikasi ({{ unread_count }})</a>
+        {% if session.get('user_role') in ('admin', 'cashier') %}
+          <a href="{{ url_for('admin.dashboard') }}" class="font-label text-label-lg text-light-primary py-2">Portal Kasir / Admin</a>
+        {% endif %}
+        <a href="{{ url_for('auth.logout') }}" class="font-label text-label-lg text-light-error py-2">Keluar ({{ session.get('user_name') }})</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="font-label text-label-lg text-navy py-2">Masuk / Daftar</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

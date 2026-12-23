@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Kasir &amp; Admin — Pressly{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+{% include "admin/_admin_nav.html" %}
+
+<section class="py-10 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <!-- KPI Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md mb-gutter-xl animate-reveal">
+      <div class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Pesanan Aktif</p>
+        <p class="font-headline text-headline-xl text-navy mt-1 tabular-nums">{{ kpi.active_orders or 0 }}</p>
+        <p class="font-body text-body-sm text-light-primary mt-1">{{ kpi.ready_orders or 0 }} siap diantar/diambil</p>
+      </div>
+      <div class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Pendapatan Hari Ini</p>
+        <p class="font-headline text-headline-lg text-light-success mt-1 font-mono tabular-nums">{{ kpi.today_revenue|idr }}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Minggu ini: {{ kpi.week_revenue|idr }}</p>
+      </div>
+      <div class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Pendapatan Bulan Ini</p>
+        <p class="font-headline text-headline-lg text-navy mt-1 font-mono tabular-nums">{{ kpi.month_revenue|idr }}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Total transaksi: {{ kpi.total_orders or 0 }}</p>
+      </div>
+      <div class="tactile-card bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant">Verifikasi Pembayaran</p>
+        <p class="font-headline text-headline-xl text-light-warning mt-1 tabular-nums">{{ kpi.pending_payments or 0 }}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Menunggu konfirmasi kasir</p>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg mb-gutter-xl">
+      <div class="lg:col-span-8 bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Tren Pendapatan Harian (14 Hari Terakhir)</h2>
+        <canvas id="dailyRevenueChart" height="110"></canvas>
+      </div>
+      <div class="lg:col-span-4 bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+        <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Layanan Terlaris</h2>
+        <div class="flex flex-col gap-3">
+          {% for s in top_services %}
+          <div class="p-3 rounded-lg bg-light-surface-container-low flex items-center justify-between">
+            <div>
+              <p class="font-label text-label-lg text-navy">{{ s.name }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">{{ s.times_ordered }}x dipesan • {{ s.total_qty }} {{ s.unit_type }}</p>
+            </div>
+            <span class="font-mono text-label-sm text-light-primary">{{ s.total_revenue|idr }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+      <div class="flex items-center justify-between mb-gutter-md">
+        <h2 class="font-headline text-title-lg text-navy">Pesanan Terbaru</h2>
+        <a href="{{ url_for('admin.orders') }}" class="font-label text-label-sm text-light-primary hover:underline">Kelola Semua Pesanan →</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-light-outline-variant/40 font-label text-label-sm text-light-on-surface-variant">
+              <th class="py-2">Kode</th>
+              <th class="py-2">Pelanggan</th>
+              <th class="py-2">Status</th>
+              <th class="py-2">Pembayaran</th>
+              <th class="py-2 text-right">Total</th>
+              <th class="py-2 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant/20 font-body text-body-sm">
+            {% for o in recent_orders %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="py-3 font-mono text-navy">#{{ o.order_code }}</td>
+              <td class="py-3">{{ o.customer_name }}<br><span class="text-light-on-surface-variant">{{ o.customer_phone }}</span></td>
+              <td class="py-3"><span class="px-2.5 py-1 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm">{{ STATUS_LABELS.get(o.current_status, o.current_status) }}</span></td>
+              <td class="py-3">{{ PAYMENT_STATUS_LABELS.get(o.payment_status, o.payment_status) }}</td>
+              <td class="py-3 text-right font-mono text-navy">{{ o.actual_total|idr }}</td>
+              <td class="py-3 text-right">
+                <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="tactile-btn inline-flex px-3 py-1.5 rounded-full bg-light-primary text-white font-label text-label-sm">Kelola</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dailyData = {{ daily_rev|tojson }};
+const ctx = document.getElementById('dailyRevenueChart');
+if (ctx && typeof Chart !== 'undefined') {
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: dailyData.map(d => d.day_date),
+      datasets: [{
+        label: 'Pendapatan Lunas (Rp)',
+        data: dailyData.map(d => Number(d.paid_revenue || 0)),
+        backgroundColor: '#0037B0',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+</script>
+{% endblock %}

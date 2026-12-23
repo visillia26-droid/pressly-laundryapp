@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Database Pelanggan — Portal Admin{% endblock %}
+
+{% block content %}
+{% include "admin/_admin_nav.html" %}
+
+<section class="py-10 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-navy">Direktori Pelanggan</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Cari pelanggan berdasarkan nama, nomor telepon, atau alamat.</p>
+      </div>
+      <form method="GET" action="{{ url_for('admin.customers') }}" class="flex gap-2">
+        <input type="text" name="q" value="{{ search }}" placeholder="Cari nama / HP / alamat..." class="px-4 py-2 rounded-full bg-white border border-light-outline-variant text-body-sm">
+        <button type="submit" class="tactile-btn px-5 py-2 rounded-full bg-navy text-white font-label text-label-sm">Cari</button>
+      </form>
+    </div>
+
+    <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-light-outline-variant/40 font-label text-label-sm text-light-on-surface-variant">
+            <th class="py-2.5">Nama Pelanggan</th>
+            <th class="py-2.5">No. HP / Email</th>
+            <th class="py-2.5">Alamat</th>
+            <th class="py-2.5 text-center">Jumlah Order</th>
+            <th class="py-2.5 text-center">Poin Loyalitas</th>
+            <th class="py-2.5 text-right">Total Belanja</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant/20 font-body text-body-sm">
+          {% for c in customers %}
+          <tr class="hover:bg-light-surface-container-low/50">
+            <td class="py-3 font-label text-navy">{{ c.full_name }}</td>
+            <td class="py-3"><span class="font-mono">{{ c.phone }}</span><br><span class="text-light-on-surface-variant">{{ c.email or '-' }}</span></td>
+            <td class="py-3 text-light-on-surface-variant max-w-xs">{{ c.address or '-' }}</td>
+            <td class="py-3 text-center font-mono">{{ c.order_count }}</td>
+            <td class="py-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-warm-cream font-mono text-navy">{{ c.loyalty_points }} pts</span></td>
+            <td class="py-3 text-right font-mono text-light-primary">{{ c.total_spent|idr }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="py-8 text-center text-light-on-surface-variant">Tidak ada data pelanggan yang cocok.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+<div class="bg-navy text-on-navy border-b border-on-navy/10 no-print">
+  <div class="max-w-[1240px] mx-auto px-page-margin py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-light-royal-container">admin_panel_settings</span>
+      <span class="font-headline text-title-lg">Portal Operasional</span>
+      <span class="px-2.5 py-0.5 rounded-full bg-light-primary text-xs font-label uppercase">{{ session.get('user_role') }}</span>
+    </div>
+    <nav class="flex flex-wrap items-center gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if request.endpoint == 'admin.dashboard' %}bg-light-primary text-white{% else %}text-light-secondary-container hover:text-white{% endif %}">Dashboard</a>
+      <a href="{{ url_for('admin.orders') }}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if request.endpoint in ('admin.orders', 'admin.order_detail') %}bg-light-primary text-white{% else %}text-light-secondary-container hover:text-white{% endif %}">Pesanan &amp; Kasir</a>
+      <a href="{{ url_for('admin.services') }}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if request.endpoint == 'admin.services' %}bg-light-primary text-white{% else %}text-light-secondary-container hover:text-white{% endif %}">Layanan &amp; Harga</a>
+      <a href="{{ url_for('admin.customers') }}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if request.endpoint == 'admin.customers' %}bg-light-primary text-white{% else %}text-light-secondary-container hover:text-white{% endif %}">Pelanggan</a>
+      <a href="{{ url_for('admin.reports') }}" class="px-3.5 py-1.5 rounded-full font-label text-label-sm {% if request.endpoint == 'admin.reports' %}bg-light-primary text-white{% else %}text-light-secondary-container hover:text-white{% endif %}">Laporan</a>
+    </nav>
+  </div>
+</div>

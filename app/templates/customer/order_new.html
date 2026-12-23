@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Pesan Laundry Online — Pressly LaundryApp{% endblock %}
+
+{% block content %}
+<section class="py-12 bg-light-surface-container-low/60">
+  <div class="max-w-[1100px] mx-auto px-page-margin">
+    <div class="mb-gutter-lg animate-reveal">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm mb-2">
+        <span class="material-symbols-outlined text-body-md">bolt</span>
+        <span>{% if session.get('user_id') %}Pesan Cepat Member{% else %}Guest Checkout Tersedia (Tanpa Login){% endif %}</span>
+      </div>
+      <h1 class="font-headline text-headline-xl-mobile md:text-headline-xl text-navy">Formulir Pesanan Laundry</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant">Pilih layanan, perkiraan berat/jumlah, dan jadwal penjemputan Anda.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('customer.order_new') }}" id="order-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left Column: Form Inputs -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+        <!-- Customer Info -->
+        <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+          <h2 class="font-headline text-title-lg text-navy mb-gutter-md flex items-center gap-2">
+            <span class="material-symbols-outlined text-light-primary">person</span>
+            <span>Data Pelanggan &amp; Penjemputan</span>
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="customer_name" class="block font-label text-label-sm text-navy mb-1">Nama Lengkap *</label>
+              <input id="customer_name" name="customer_name" type="text" required value="{{ session.get('user_name', '') }}" placeholder="Nama pemesan" class="w-full px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+            </div>
+            <div>
+              <label for="customer_phone" class="block font-label text-label-sm text-navy mb-1">No. WhatsApp / HP *</label>
+              <input id="customer_phone" name="customer_phone" type="text" required value="{{ session.get('user_phone', '') }}" placeholder="0812xxxxxxxx" class="w-full px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="pickup_address" class="block font-label text-label-sm text-navy mb-1">Alamat Penjemputan / Pengantaran</label>
+              <textarea id="pickup_address" name="pickup_address" rows="2" placeholder="Jl. Contoh No. 10, Patokan dekat masjid..." class="w-full px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">{{ session.get('user_address', '') }}</textarea>
+            </div>
+            <div>
+              <label for="delivery_type" class="block font-label text-label-sm text-navy mb-1">Metode Pengambilan</label>
+              <select id="delivery_type" name="delivery_type" class="w-full px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <option value="pickup_delivery" data-fee="5000">Jemput &amp; Antar (+Rp 5.000)</option>
+                <option value="delivery_only" data-fee="3000">Antar Sendiri, Kurir Mengantar (+Rp 3.000)</option>
+                <option value="drop_off_pickup" data-fee="0">Antar &amp; Ambil Sendiri di Outlet (Gratis)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pickup_schedule" class="block font-label text-label-sm text-navy mb-1">Jadwal Jemput / Drop-off</label>
+              <input id="pickup_schedule" name="pickup_schedule" type="datetime-local" class="w-full px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+            </div>
+          </div>
+        </div>
+
+        <!-- Services Selection -->
+        <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+          <div class="flex items-center justify-between mb-gutter-md">
+            <h2 class="font-headline text-title-lg text-navy flex items-center gap-2">
+              <span class="material-symbols-outlined text-light-primary">local_laundry_service</span>
+              <span>Pilih Layanan &amp; Estimasi Jumlah</span>
+            </h2>
+            <button type="button" id="add-service-row" class="tactile-btn inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-light-royal-container text-light-on-royal-container font-label text-label-sm hover:bg-light-primary hover:text-white">
+              <span class="material-symbols-outlined text-body-md">add</span>
+              <span>Tambah Layanan</span>
+            </button>
+          </div>
+
+          <div id="service-rows" class="flex flex-col gap-gutter-md">
+            <div class="service-row grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant/40 items-end">
+              <div class="sm:col-span-6">
+                <label class="block font-label text-label-sm text-navy mb-1">Layanan</label>
+                <select name="service_id[]" class="svc-select w-full px-3 py-2 rounded-md bg-white border border-light-outline-variant text-body-md">
+                  {% for svc in services %}
+                  {% set ep = effective_price(svc.price, svc.discount_percent) %}
+                  <option value="{{ svc.id }}" data-price="{{ ep }}" data-unit="{{ svc.unit_type }}" {% if selected_service_id == svc.id %}selected{% endif %}>
+                    {{ svc.name }} ({{ ep|idr }}/{{ svc.unit_type }})
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-label text-label-sm text-navy mb-1">Est. Qty</label>
+                <input name="qty[]" type="number" step="0.5" min="0.5" value="3" class="svc-qty w-full px-3 py-2 rounded-md bg-white border border-light-outline-variant font-mono text-mono-md">
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block font-label text-label-sm text-navy mb-1">Catatan Item</label>
+                <input name="item_notes[]" type="text" placeholder="Opsional" class="w-full px-3 py-2 rounded-md bg-white border border-light-outline-variant text-body-sm">
+              </div>
+              <div class="sm:col-span-1 flex justify-end">
+                <button type="button" class="remove-row-btn tactile-btn p-2 rounded-full text-light-error hover:bg-light-error-container/50" title="Hapus baris">
+                  <span class="material-symbols-outlined text-title-lg">delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-gutter-md">
+            <label for="special_notes" class="block font-label text-label-sm text-navy mb-1">Catatan Perawatan Khusus (Care Notes)</label>
+            <textarea id="special_notes" name="special_notes" rows="2" placeholder="Contoh: Jangan pakai pewangi menyengat, pisahkan baju putih, kemeja pakai hanger..." class="w-full px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Subtotal Summary -->
+      <aside class="lg:col-span-4 bg-navy text-on-navy rounded-xl p-gutter-xl shadow-xl sticky top-24">
+        <h2 class="font-headline text-title-lg mb-gutter-md">Ringkasan Estimasi</h2>
+        <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-on-navy/15">
+          <div class="flex justify-between font-body text-body-md text-light-secondary-container">
+            <span>Subtotal Layanan</span>
+            <span id="summary-subtotal" class="font-mono text-on-navy tabular-nums">Rp 0</span>
+          </div>
+          <div class="flex justify-between font-body text-body-md text-light-secondary-container">
+            <span>Biaya Antar-Jemput</span>
+            <span id="summary-delivery" class="font-mono text-on-navy tabular-nums">Rp 5.000</span>
+          </div>
+        </div>
+        <div class="flex justify-between items-baseline py-gutter-md">
+          <span class="font-label text-label-lg">Estimasi Total</span>
+          <span id="summary-total" class="font-headline text-headline-lg text-on-navy tabular-nums">Rp 0</span>
+        </div>
+        <p class="font-body text-body-sm text-light-secondary-container mb-gutter-lg">
+          *Total final akan dikonfirmasi ulang setelah kasir melakukan penimbangan aktual.
+        </p>
+        <button type="submit" class="tactile-btn w-full py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-md hover:bg-light-primary-container">
+          Buat Pesanan Sekarang
+        </button>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const rowsContainer = document.getElementById('service-rows');
+  const addBtn = document.getElementById('add-service-row');
+  const deliverySelect = document.getElementById('delivery_type');
+
+  function formatRupiah(val) {
+    return 'Rp ' + Math.round(val).toLocaleString('id-ID');
+  }
+
+  function recalc() {
+    let subtotal = 0;
+    document.querySelectorAll('.service-row').forEach(row => {
+      const sel = row.querySelector('.svc-select');
+      const qtyInput = row.querySelector('.svc-qty');
+      const price = parseFloat(sel.options[sel.selectedIndex]?.dataset.price || 0);
+      const qty = parseFloat(qtyInput.value || 0);
+      if (qty > 0) subtotal += price * qty;
+    });
+    const fee = parseFloat(deliverySelect.options[deliverySelect.selectedIndex]?.dataset.fee || 0);
+    document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
+    document.getElementById('summary-delivery').textContent = formatRupiah(fee);
+    document.getElementById('summary-total').textContent = formatRupiah(subtotal + fee);
+  }
+
+  addBtn.addEventListener('click', () => {
+    const firstRow = rowsContainer.querySelector('.service-row');
+    const clone = firstRow.cloneNode(true);
+    clone.querySelector('.svc-qty').value = 1;
+    clone.querySelector('input[name="item_notes[]"]').value = '';
+    rowsContainer.appendChild(clone);
+    recalc();
+  });
+
+  rowsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-row-btn');
+    if (btn && rowsContainer.querySelectorAll('.service-row').length > 1) {
+      btn.closest('.service-row').remove();
+      recalc();
+    }
+  });
+
+  rowsContainer.addEventListener('change', recalc);
+  rowsContainer.addEventListener('input', recalc);
+  deliverySelect.addEventListener('change', recalc);
+  recalc();
+})();
+</script>
+{% endblock %}

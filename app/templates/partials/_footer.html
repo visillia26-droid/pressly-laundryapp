@@ -1,0 +1,31 @@
+<footer class="bg-navy text-on-navy py-12 border-t border-on-navy/10 no-print">
+  <div class="max-w-[1240px] mx-auto px-page-margin grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+    <div>
+      <div class="flex items-center gap-gutter-sm mb-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_laundry_service</span>
+        <span class="font-headline text-headline-md">Pressly</span>
+      </div>
+      <p class="font-body text-body-sm text-light-secondary-container">Perawatan pakaian modern dengan pelacakan status real-time, penimbangan transparan, dan antar-jemput di depan pintu.</p>
+    </div>
+    <div>
+      <p class="font-label text-label-lg mb-gutter-sm">Portal Pelanggan</p>
+      <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-secondary-container">
+        <li><a href="{{ url_for('customer.order_new') }}" class="hover:text-on-navy">Jadwalkan Jemput</a></li>
+        <li><a href="{{ url_for('customer.track_lookup') }}" class="hover:text-on-navy">Lacak Pesanan</a></li>
+        <li><a href="{{ url_for('main.index') }}#services" class="hover:text-on-navy">Daftar Harga &amp; Promo</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-label text-label-lg mb-gutter-sm">Operasional</p>
+      <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-secondary-container">
+        <li><a href="{{ url_for('auth.login') }}" class="hover:text-on-navy">Masuk / Daftar Akun</a></li>
+        <li><a href="{{ url_for('admin.dashboard') }}" class="hover:text-on-navy">Portal Admin &amp; Kasir</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-label text-label-lg mb-gutter-sm">Jam Operasional</p>
+      <p class="font-body text-body-sm text-light-secondary-container">Setiap Hari: 07.00 – 22.00 WIB</p>
+      <p class="font-mono text-mono-md text-on-navy mt-gutter-xs">hello@pressly.co</p>
+    </div>
+  </div>
+</footer>

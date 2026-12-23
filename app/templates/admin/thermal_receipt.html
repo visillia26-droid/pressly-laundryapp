@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Struk Thermal #{{ order.order_code }}</title>
+  <style>
+    body {
+      font-family: "Courier New", Courier, monospace;
+      width: 76mm;
+      margin: 0 auto;
+      padding: 8px;
+      color: #000;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    .line { border-top: 1px dashed #000; margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    td { vertical-align: top; padding: 2px 0; }
+    .no-print { margin-bottom: 12px; text-align: center; }
+    .btn {
+      padding: 6px 14px;
+      background: #0F2942;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: sans-serif;
+      font-size: 12px;
+    }
+    @media print {
+      .no-print { display: none; }
+      body { margin: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="btn" onclick="window.print()">Cetak Struk (58mm/80mm)</button>
+  </div>
+
+  <div class="center bold" style="font-size: 15px;">PRESSLY LAUNDRYAPP</div>
+  <div class="center">Modern Garment &amp; Shoe Care</div>
+  <div class="center">WA: 0812-0000-2026</div>
+  <div class="line"></div>
+
+  <div>Kode   : <span class="bold">#{{ order.order_code }}</span></div>
+  <div>Tgl    : {{ order.created_at.strftime('%d/%m/%Y %H:%M') if order.created_at else '' }}</div>
+  <div>Nama   : {{ order.customer_name }}</div>
+  <div>Telp   : {{ order.customer_phone }}</div>
+  <div>Status : {{ STATUS_LABELS.get(order.current_status, order.current_status) }}</div>
+  <div class="line"></div>
+
+  <table>
+    {% for item in items %}
+    <tr>
+      <td colspan="2" class="bold">{{ item.service_name }}</td>
+    </tr>
+    <tr>
+      <td>{{ item.actual_qty or item.estimated_qty }} {{ item.unit_type }} x {{ item.unit_price|idr }}</td>
+      <td class="right">{{ item.subtotal|idr }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="line"></div>
+  <table>
+    <tr>
+      <td>Antar-Jemput</td>
+      <td class="right">{{ order.delivery_fee|idr }}</td>
+    </tr>
+    <tr class="bold" style="font-size: 14px;">
+      <td>TOTAL</td>
+      <td class="right">{{ order.actual_total|idr }}</td>
+    </tr>
+    <tr>
+      <td>Pembayaran</td>
+      <td class="right bold">{{ PAYMENT_STATUS_LABELS.get(order.payment_status, order.payment_status)|upper }}</td>
+    </tr>
+  </table>
+
+  {% if order.special_notes %}
+  <div class="line"></div>
+  <div>Catatan: {{ order.special_notes }}</div>
+  {% endif %}
+
+  <div class="line"></div>
+  <div class="center">Lacak cucian Anda di website dengan kode:</div>
+  <div class="center bold">#{{ order.order_code }}</div>
+  <div class="center" style="margin-top: 6px;">Terima kasih!</div>
+</body>
+</html>

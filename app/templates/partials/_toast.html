@@ -1,0 +1,22 @@
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        {% set style_map = {
+          'success': 'bg-light-success-container text-light-on-success-container border-light-success/30',
+          'error': 'bg-light-error-container text-light-on-error-container border-light-error/30',
+          'warning': 'bg-light-warning-container text-light-on-warning-container border-light-warning/30',
+          'info': 'bg-light-royal-container text-light-on-royal-container border-light-primary/30'
+        } %}
+        {% set icon_map = {'success': 'check_circle', 'error': 'error', 'warning': 'warning', 'info': 'info'} %}
+        <div data-toast-auto class="toast-item pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg transition-all duration-state-change {{ style_map.get(category, style_map['info']) }}">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{ icon_map.get(category, 'info') }}</span>
+          <span class="font-label text-label-lg flex-1">{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi" class="opacity-70 hover:opacity-100">
+            <span class="material-symbols-outlined text-body-md">close</span>
+          </button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>

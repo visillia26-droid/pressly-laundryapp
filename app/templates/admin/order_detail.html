@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Detail Pesanan #{{ order.order_code }} — Portal Kasir{% endblock %}
+
+{% block content %}
+{% include "admin/_admin_nav.html" %}
+
+<section class="py-10 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-[1240px] mx-auto px-page-margin">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <a href="{{ url_for('admin.orders') }}" class="font-label text-label-sm text-light-primary hover:underline">← Kembali ke Daftar Pesanan</a>
+        <h1 class="font-headline text-headline-lg text-navy mt-1">Pesanan <span class="font-mono">#{{ order.order_code }}</span></h1>
+        <p class="font-body text-body-sm text-light-on-surface-variant">{{ order.customer_name }} ({{ order.customer_phone }}) • Sumber: {{ order.source|upper }}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('admin.thermal_receipt', order_code=order.order_code) }}" target="_blank" class="tactile-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-warm-cream text-navy font-label text-label-sm border border-light-outline-variant">
+          <span class="material-symbols-outlined text-body-md">print</span>
+          <span>Cetak Struk Thermal</span>
+        </a>
+        <a href="{{ url_for('customer.digital_receipt', order_code=order.order_code) }}" target="_blank" class="tactile-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-navy font-label text-label-sm border border-light-outline-variant">
+          <span>Struk Digital</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <!-- Left: Weigh & Update Actual Qty -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <form method="POST" action="{{ url_for('admin.weigh_order', order_id=order.id) }}" class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+          <h2 class="font-headline text-title-lg text-navy mb-gutter-md flex items-center gap-2">
+            <span class="material-symbols-outlined text-light-primary">scale</span>
+            <span>Penimbangan Aktual &amp; Hitung Ulang Total</span>
+          </h2>
+          <div class="overflow-x-auto mb-gutter-md">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant/40 font-label text-label-sm text-light-on-surface-variant">
+                  <th class="py-2">Layanan</th>
+                  <th class="py-2">Est.</th>
+                  <th class="py-2">Qty/Berat Aktual</th>
+                  <th class="py-2 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/20 font-body text-body-sm">
+                {% for item in items %}
+                <tr>
+                  <td class="py-3 font-label text-navy">{{ item.service_name }}<br><span class="font-mono text-light-on-surface-variant">{{ item.unit_price|idr }}/{{ item.unit_type }}</span></td>
+                  <td class="py-3 font-mono">{{ item.estimated_qty }} {{ item.unit_type }}</td>
+                  <td class="py-3">
+                    <input type="number" step="0.1" min="0.1" name="actual_qty_{{ item.id }}" value="{{ item.actual_qty or item.estimated_qty }}" class="w-24 px-2.5 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+                  </td>
+                  <td class="py-3 text-right font-mono text-navy">{{ item.subtotal|idr }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md mb-gutter-md">
+            <div>
+              <label class="block font-label text-label-sm text-navy mb-1">Biaya Antar-Jemput (Rp)</label>
+              <input name="delivery_fee" type="number" step="500" min="0" value="{{ order.delivery_fee|int }}" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm">
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-navy mb-1">Status Pembayaran</label>
+              <select name="payment_status" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                {% for key, label in PAYMENT_STATUS_LABELS.items() %}
+                <option value="{{ key }}" {% if order.payment_status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant/30">
+            <div>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Total Saat Ini:</span>
+              <span class="font-mono text-title-lg text-light-primary ml-1">{{ order.actual_total|idr }}</span>
+            </div>
+            <button type="submit" class="tactile-btn px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-sm">Simpan &amp; Hitung Ulang</button>
+          </div>
+        </form>
+
+        <!-- Payment Verification List -->
+        <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+          <h2 class="font-headline text-title-lg text-navy mb-gutter-md">Bukti &amp; Verifikasi Pembayaran</h2>
+          {% if payments %}
+          <div class="flex flex-col gap-gutter-sm">
+            {% for p in payments %}
+            <div class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-label text-label-lg text-navy">{{ PAYMENT_METHOD_LABELS.get(p.method, p.method) }} — {{ p.amount|idr }}</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Status: <strong>{{ p.status }}</strong> {% if p.notes %}• {{ p.notes }}{% endif %}</p>
+                {% if p.proof_url %}
+                <a href="{{ url_for('static', filename=p.proof_url) }}" target="_blank" class="inline-block mt-1 font-label text-label-sm text-light-primary hover:underline">Lihat Gambar Bukti Transfer →</a>
+                {% endif %}
+              </div>
+              {% if p.status == 'pending' %}
+              <div class="flex items-center gap-2">
+                <form method="POST" action="{{ url_for('admin.verify_payment', payment_id=p.id) }}">
+                  <input type="hidden" name="order_id" value="{{ order.id }}">
+                  <input type="hidden" name="decision" value="verified">
+                  <button type="submit" class="tactile-btn px-3.5 py-1.5 rounded-full bg-light-success text-white font-label text-label-sm">Verifikasi Lunas</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.verify_payment', payment_id=p.id) }}">
+                  <input type="hidden" name="order_id" value="{{ order.id }}">
+                  <input type="hidden" name="decision" value="rejected">
+                  <button type="submit" class="tactile-btn px-3.5 py-1.5 rounded-full bg-light-error text-white font-label text-label-sm">Tolak</button>
+                </form>
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="font-body text-body-sm text-light-on-surface-variant">Belum ada konfirmasi pembayaran dari pelanggan.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right: Status Update + Logs -->
+      <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+        <form method="POST" action="{{ url_for('admin.update_status', order_id=order.id) }}" class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+          <h2 class="font-headline text-title-lg text-navy mb-gutter-md flex items-center gap-2">
+            <span class="material-symbols-outlined text-light-primary">sync</span>
+            <span>Perbarui Status Cucian</span>
+          </h2>
+          <div class="mb-gutter-md">
+            <label class="block font-label text-label-sm text-navy mb-1">Status Baru</label>
+            <select name="new_status" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md">
+              {% for key, label in STATUS_LABELS.items() %}
+              <option value="{{ key }}" {% if order.current_status == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-gutter-md">
+            <label class="block font-label text-label-sm text-navy mb-1">Catatan Log Tracking</label>
+            <input name="note" type="text" placeholder="Contoh: Cucian masuk mesin cuci #2..." class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+          </div>
+          <button type="submit" class="tactile-btn w-full py-2.5 rounded-full bg-navy text-white font-label text-label-lg">Update Status &amp; Kirim Notifikasi</button>
+        </form>
+
+        <div class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-sm">
+          <h2 class="font-headline text-title-lg text-navy mb-gutter-sm">Log Status ({{ logs|length }})</h2>
+          <ul class="flex flex-col gap-2">
+            {% for log in logs %}
+            <li class="p-2.5 rounded-md bg-light-surface-container-low text-body-sm">
+              <div class="flex justify-between font-label text-label-sm text-navy">
+                <span>{{ STATUS_LABELS.get(log.status, log.status) }}</span>
+                <span class="font-mono text-light-on-surface-variant">{{ log.created_at.strftime('%d/%m %H:%M') if log.created_at else '' }}</span>
+              </div>
+              <p class="text-light-on-surface-variant">{{ log.note }}</p>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

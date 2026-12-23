@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Struk Digital #{{ order.order_code }} — Pressly{% endblock %}
+
+{% block content %}
+<section class="py-12 bg-light-surface-container-low/60 min-h-[75vh]">
+  <div class="max-w-2xl mx-auto px-page-margin">
+    <div class="flex items-center justify-between mb-gutter-md no-print">
+      <a href="{{ url_for('customer.track_order', order_code=order.order_code) }}" class="tactile-btn inline-flex items-center gap-1 font-label text-label-lg text-navy hover:text-light-primary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>Kembali</span>
+      </a>
+      <button type="button" onclick="window.print()" class="tactile-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
+        <span class="material-symbols-outlined text-title-lg">print</span>
+        <span>Cetak / Simpan PDF</span>
+      </button>
+    </div>
+
+    <div class="bg-white rounded-xl p-gutter-xl border border-light-outline-variant/50 shadow-md">
+      <div class="flex items-start justify-between border-b border-dashed border-light-outline-variant pb-gutter-md mb-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-navy">PRESSLY LAUNDRYAPP</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Struk Transaksi Resmi • hello@pressly.co</p>
+        </div>
+        <div class="text-right">
+          <p class="font-mono text-title-lg text-navy">#{{ order.order_code }}</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">{{ order.created_at.strftime('%d/%m/%Y %H:%M') if order.created_at else '' }}</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-md mb-gutter-md text-body-sm">
+        <div>
+          <p class="text-light-on-surface-variant">Pelanggan</p>
+          <p class="font-label text-navy">{{ order.customer_name }}</p>
+          <p class="font-mono text-light-on-surface-variant">{{ order.customer_phone }}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-light-on-surface-variant">Status Pembayaran</p>
+          <p class="font-label text-navy">{{ PAYMENT_STATUS_LABELS.get(order.payment_status, order.payment_status) }}</p>
+          <p class="text-light-on-surface-variant">{{ DELIVERY_TYPE_LABELS.get(order.delivery_type, order.delivery_type) }}</p>
+        </div>
+      </div>
+
+      <table class="w-full text-left border-t border-b border-light-outline-variant/50 my-gutter-md">
+        <thead>
+          <tr class="font-label text-label-sm text-light-on-surface-variant border-b border-light-outline-variant/30">
+            <th class="py-2">Layanan</th>
+            <th class="py-2 text-right">Qty</th>
+            <th class="py-2 text-right">Harga</th>
+            <th class="py-2 text-right">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant/20 font-body text-body-sm">
+          {% for item in items %}
+          <tr>
+            <td class="py-2.5 font-label text-navy">{{ item.service_name }}</td>
+            <td class="py-2.5 text-right font-mono">{{ item.actual_qty or item.estimated_qty }} {{ item.unit_type }}</td>
+            <td class="py-2.5 text-right font-mono">{{ item.unit_price|idr }}</td>
+            <td class="py-2.5 text-right font-mono">{{ item.subtotal|idr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="flex flex-col gap-1.5 text-body-sm">
+        <div class="flex justify-between text-light-on-surface-variant">
+          <span>Biaya Antar-Jemput</span>
+          <span class="font-mono">{{ order.delivery_fee|idr }}</span>
+        </div>
+        <div class="flex justify-between font-headline text-title-lg text-navy pt-2 border-t border-light-outline-variant/40">
+          <span>TOTAL</span>
+          <span class="font-mono text-light-primary">{{ order.actual_total|idr }}</span>
+        </div>
+      </div>
+
+      <p class="text-center font-body text-body-sm text-light-on-surface-variant mt-gutter-lg pt-gutter-md border-t border-dashed border-light-outline-variant">
+        Terima kasih telah mempercayakan pakaian Anda kepada Pressly!
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
