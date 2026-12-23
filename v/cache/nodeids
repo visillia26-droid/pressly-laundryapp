@@ -1,0 +1,8 @@
+[
+  "tests/test_app.py::test_admin_portal_full_flow",
+  "tests/test_app.py::test_customer_auth_and_role_guard",
+  "tests/test_app.py::test_digital_receipt",
+  "tests/test_app.py::test_guest_order_and_tracking",
+  "tests/test_app.py::test_homepage_loads_services",
+  "tests/test_app.py::test_track_seeded_order_and_api"
+]

@@ -1,0 +1,8 @@
+{
+  "tests/test_app.py::test_homepage_loads_services": true,
+  "tests/test_app.py::test_guest_order_and_tracking": true,
+  "tests/test_app.py::test_track_seeded_order_and_api": true,
+  "tests/test_app.py::test_digital_receipt": true,
+  "tests/test_app.py::test_customer_auth_and_role_guard": true,
+  "tests/test_app.py::test_admin_portal_full_flow": true
+}
